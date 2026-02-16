@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}{{ service.name }} - FixMate{% endblock %}
+
+{% block content %}
+<!-- Header with Back Button -->
+<header class="px-5 lg:px-12 pt-4 lg:pt-8 flex items-center gap-4 sticky top-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md z-30">
+    <a href="{{ url_for('home') }}" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+        <span class="material-icons-outlined">arrow_back</span>
+    </a>
+    <h1 class="text-lg lg:text-xl font-bold flex-1">Service Details</h1>
+</header>
+
+<div class="flex-1 overflow-y-auto pb-24 hide-scrollbar">
+    <!-- Service Image -->
+    <div class="px-5 lg:px-12 mt-6">
+        <div class="w-full h-64 lg:h-96 rounded-2xl overflow-hidden shadow-lg">
+            <img alt="{{ service.name }}" class="w-full h-full object-cover" 
+                 src="{{ service.image_url or 'https://via.placeholder.com/800x600' }}"/>
+        </div>
+    </div>
+
+    <!-- Service Info -->
+    <div class="px-5 lg:px-12 mt-6">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <h2 class="text-2xl lg:text-3xl font-bold mb-2">{{ service.name }}</h2>
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1">
+                        <span class="material-icons-outlined text-yellow-500 text-lg">star</span>
+                        <span class="font-semibold">{{ service.rating }}</span>
+                    </div>
+                    <span class="text-slate-500">({{ service.review_count }} reviews)</span>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-3xl lg:text-4xl font-black text-primary">${{ service.price }}</p>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 lg:p-6 mb-6">
+            <h3 class="font-bold text-lg mb-2">Description</h3>
+            <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                {{ service.description or 'Professional service provided by experienced technicians. Quality work guaranteed.' }}
+            </p>
+        </div>
+
+        <!-- Book Now Button -->
+        <a href="{{ url_for('bookings.create_booking', service_id=service.id) }}" 
+           class="w-full bg-primary text-white py-4 rounded-xl font-bold text-center block shadow-lg hover:bg-primary/90 active:scale-95 transition-all">
+            Book This Service
+        </a>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="px-5 lg:px-12 mt-10">
+        <h3 class="font-bold text-xl lg:text-2xl mb-4">Customer Reviews</h3>
+        
+        {% if reviews %}
+            <div class="space-y-4">
+                {% for review in reviews[:5] %}
+                <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-start gap-3">
+                        <img class="w-10 h-10 rounded-full object-cover" 
+                             src="{{ review.users.profile_image_url or 'https://via.placeholder.com/100' }}" 
+                             alt="{{ review.users.full_name }}"/>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <p class="font-semibold">{{ review.users.full_name }}</p>
+                                    <div class="flex items-center gap-1 mt-1">
+                                        {% for i in range(review.rating) %}
+                                        <span class="material-icons-outlined text-yellow-500 text-sm">star</span>
+                                        {% endfor %}
+                                        {% for i in range(5 - review.rating) %}
+                                        <span class="material-icons-outlined text-slate-300 text-sm">star</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <span class="text-xs text-slate-500">{{ review.created_at[:10] }}</span>
+                            </div>
+                            {% if review.comment %}
+                            <p class="text-sm text-slate-600 dark:text-slate-400">{{ review.comment }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-slate-500 text-center py-8">No reviews yet. Be the first to review!</p>
+        {% endif %}
+    </div>
+
+    <!-- Similar Services -->
+    {% if similar_services %}
+    <div class="px-5 lg:px-12 mt-10 mb-8">
+        <h3 class="font-bold text-xl lg:text-2xl mb-4">Similar Services</h3>
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for similar in similar_services %}
+            <a href="{{ url_for('services.service_detail', service_id=similar.id) }}" 
+               class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3 border border-slate-100 dark:border-slate-700 hover:shadow-lg transition-all">
+                <div class="w-full aspect-square rounded-lg overflow-hidden mb-2">
+                    <img alt="{{ similar.name }}" class="w-full h-full object-cover" 
+                         src="{{ similar.image_url or 'https://via.placeholder.com/200' }}"/>
+                </div>
+                <h4 class="text-sm font-bold line-clamp-1">{{ similar.name }}</h4>
+                <p class="text-primary font-bold mt-1">${{ similar.price }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
